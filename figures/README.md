@@ -18,3 +18,11 @@ Each script writes a PNG and PDF. The examples use archived predictions and the 
 | 4. MobileNetV2 973K | Moon_8 pair 862. The full 256 × 256 grid peaks 0.11410 m from ground truth. [Measured tensor shapes and pose metadata](data/student-moon8-862.json) · [Score grid](data/student-moon8-862.npz) | The 973,118-parameter architecture from the short search, initialized from epoch 11 of the longer supernet run and fine-tuned for four epochs with recalibrated batch normalization. Fine-tuning checkpoint SHA-256 `f9f683fb31330d16468079999da705ac3174c51d1ee1d7158081fda559f856ed`. [Training and evaluation](../students/run.py) · [Architecture](../students/configs/973k.json) |
 
 Pair numbers refer to the order of the prepared 1,346-pair Moon_8 split. The archive stores the exact files and prior for each example, so rendering does not depend on the order in which files were extracted.
+
+## README comparison figures
+
+`render_comparison.py` draws the model comparison and the five score maps shown in the main README. The score maps were saved from the released checkpoints on Moon_8 pair 1104 (`data/comparison-moon8-1104.npz`, log probabilities).
+
+```sh
+python figures/render_comparison.py --lusnar-root warg/data/LuSNAR/raw_data --out runs/figures
+```

@@ -1,18 +1,71 @@
-# TinyMoon
+# TinyMoon: Efficient Cross-View Localization for Lunar Rovers
 
-This repository contains the WARG experiments from *TinyMoon: Efficient Cross-View Localization for Lunar Rovers*. Given a rover image, depth, camera calibration, orientation and an approximate position, WARG refines the position on an orbital map. We distill its DINOv3 features into smaller convolutional models and evaluate localization accuracy and memory use.
+**Andy Li · Gautier Bardi de Fourtou · Paris Myers**<br>
+MIT 6.5940 TinyML and Efficient Deep Learning, Fall 2026, Group 3
 
-Andy Li maintains the panorama localization experiments, including CCVPE-Eq and its baselines. Paris Myers maintains the Raspberry Pi project. [Andy’s code](https://github.com/liqyn/ccvpe_eq) · [Paris’s Raspberry Pi repository](https://github.com/parism328/tinymoon_pi)
+There is no GPS on the Moon. A rover can find its position by matching what its camera sees with an orbital map, but the models that do this well are too large for a rover. We start from [WARG](https://github.com/maochen-casia/warg), a model with 304.7 million parameters created by Mao Chen and co-authors, and distill it into students of 3.37M to 758K parameters.
 
-| What you want to do | Guide |
-| --- | --- |
-| Try WARG on ten examples | Steps 1 and 2 below |
-| Retrain the WARG teacher | Step 3 below |
-| Evaluate or retrain the compact students | [Student guide](students/) |
-| Repeat our WARG export benchmark | [WARG benchmark](benchmarks/warg/) |
-| Regenerate Figures 2–4 | [Figure scripts](figures/) |
+**Our 973K student has 313 times fewer parameters than the teacher and runs about 4 times faster on a GPU, with a similar median error: 0.24 m, against 0.28 m for the teacher.**
 
-On 1,346 Moon_8 pairs, the 973K student reached 0.24 m median error versus 0.28 m for our 304.7M teacher. The teacher had the lower mean error, 0.74 m versus 0.83 m. The student guide gives both scenes and all five accuracy metrics.
+![Size, compute, latency and errors of the teacher and the four students](docs/images/model-comparison.png)
+
+*Errors on 1,346 Moon_8 test pairs. Lower is better in every panel.*
+
+**Contents:** [What we did](#what-we-did) · [Results](#results) · [Credit to the WARG authors](#credit-to-the-warg-authors) · [How to use this repository](#how-to-use-this-repository) · [References](#references)
+
+## What we did
+
+### The task
+
+The model receives a rover image with its depth, the camera orientation, an orbital image and an approximate position. It compares 256 × 256 candidate positions in a ±50 m window and returns the best one.
+
+![Inputs and output of WARG](docs/images/inputs-output.png)
+
+*Example from the Moon_8 test scene. Yellow cross: approximate position given to the model. Cyan circle: true position. Green cross: prediction, 0.30 m away.*
+
+### Step 1: distillation
+
+Almost all the parameters of WARG (303.2M) are in its DINOv3 image encoder. We replace this encoder with a small MobileNetV2 network and train it to reproduce the DINOv3 features at four depths, while also learning to find the correct position. This gives the 3.37M student, which then teaches the smaller ones.
+
+![Distillation of the WARG teacher into the 3.37M student](docs/images/distillation.png)
+
+### Step 2: architecture search
+
+We designed the 3.37M, 1M and 758K students by hand. For the 973K student, we used a TinyNAS search: we train one large network that contains many smaller ones, then an evolutionary search picks the best one that fits our size and memory limits. The orange blocks were chosen by the search.
+
+![Architecture of the 973K student](docs/images/student-973k.png)
+
+### What the encoders see
+
+The three main directions of the encoder features are shown here as colors. The students also separate the craters and their shadows from the ground. Colors cannot be compared between models, only the shapes can.
+
+![Encoder features of the teacher and two students on two orbital images](docs/images/encoder-features.png)
+
+## Results
+
+| Model | Parameters | GMAC | GPU latency | Median error | Mean error | P95 error | Within 1 m | Below 3 m |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| WARG teacher | 304.7M | 2,608 | 271 ms | 0.28 m | **0.74 m** | 0.75 m | 97.3% | **99.1%** |
+| MobileNetV2 3.37M | 3.37M | 141.3 | 79 ms | 0.37 m | 1.57 m | 0.97 m | 95.3% | 97.7% |
+| MobileNetV2 1M | 1.01M | 53.6 | **64 ms** | 0.31 m | 1.15 m | 0.85 m | 96.2% | 98.4% |
+| **TinyNAS 973K** | 973K | 53.1 | 65 ms | **0.24 m** | 0.83 m | **0.61 m** | **97.8%** | 98.7% |
+| MobileNetV2 758K | **758K** | **43.0** | 65 ms | 0.27 m | 1.92 m | 1.12 m | 93.8% | 97.1% |
+
+*Moon_8, 1,346 test pairs. The teacher is the original WARG architecture, which we retrained ourselves. GMACs count convolutions and linear layers for one pair. Latency is measured on a laptop RTX 5090. The [student guide](students/) also gives the Moon_7 validation results.*
+
+The 973K student is the best compromise. The 758K student is the smallest and keeps a low median error, but it makes more large errors, which is why its mean error is higher. We trained each model once, so small differences between models should be read with care.
+
+Here are the five models on the same test example. Bright areas are the positions that the model finds most likely.
+
+![Score maps of the five models on the same example](docs/images/score-maps.png)
+
+*Moon_8 pair 1104. Yellow cross: approximate position. Cyan circle: true position. Green cross: prediction.*
+
+On a Raspberry Pi 5, the 3.37M, 1M and 758K students take 30 to 42 seconds per pair on the CPU and give the same positions as on our laptop. See the [benchmark](benchmarks/warg/).
+
+### Other parts of the project
+
+This repository covers the WARG experiments. The report also includes CCVPE-Eq, which estimates the position and heading from a panorama ([code](https://github.com/liqyn/ccvpe_eq), maintained by Andy Li), and the Raspberry Pi tests ([code](https://github.com/parism328/tinymoon_pi), maintained by Paris Myers).
 
 ## Credit to the WARG authors
 
@@ -22,13 +75,26 @@ WARG is not our work. The method, the original code and the original checkpoint 
 
 The `warg-teacher.pth` file in our release is a different model: we trained it ourselves from the authors' public code, and it is the teacher used in our report.
 
-## Repository layout
+The images in this README are our own figures. They use rover and orbital images from the [LuSNAR dataset](https://github.com/zqyu9/LuSNAR-dataset), released by its authors under the MIT license.
+
+## How to use this repository
+
+| What you want to do | Guide |
+| --- | --- |
+| Try WARG on ten examples | [Setup](#warg-setup), then steps 1 and 2 |
+| Retrain the WARG teacher | [Step 3](#3-prepare-lusnar-and-retrain-the-teacher) |
+| Evaluate or retrain the students | [Student guide](students/) |
+| Run the Raspberry Pi benchmark | [Benchmark guide](benchmarks/warg/) |
+| Draw the figures again | [Figure scripts](figures/) |
+
+### Repository layout
 
 ```text
 teacher/      download LuSNAR, train the WARG teacher, run the authors' demo
 students/     distillation, TinyNAS search, evaluation, tiled inference
 benchmarks/   Raspberry Pi benchmark for the exported WARG students
-figures/      scripts for Figures 2-4 of the report
+figures/      scripts for Figures 2-4 of the report and the README images
+docs/images/  images used in this README
 warg/         original WARG code (git submodule)
 dinov3/       original DINOv3 code (git submodule) and the weights you download
 ```
