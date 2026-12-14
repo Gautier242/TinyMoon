@@ -1,6 +1,6 @@
 # TinyMoon on Raspberry Pi 5
 
-This benchmark reproduces the two-pair inference protocol in Table 5 of the TinyMoon report. Each export includes a TorchScript model and its preprocessed LuSNAR inputs. The benchmark does not require the full LuSNAR dataset, the WARG teacher, or DINOv3.
+This benchmark reproduces the two-pair inference protocol in Table 5 of the TinyMoon report. Each export includes a TorchScript model and its preprocessed LuSNAR [[3]](../../README.md#references) inputs. The benchmark does not require the full LuSNAR dataset, the WARG teacher [[1]](../../README.md#references), or DINOv3 [[2]](../../README.md#references). The models are our distilled students of WARG.
 
 ## 1. Set up the board
 
