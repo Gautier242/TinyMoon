@@ -4,7 +4,7 @@ Run these commands from the repository root after installing the [WARG environme
 
 ## Evaluate the report checkpoints
 
-Download the six WARG state dictionaries from the [paper release](https://github.com/Gautier242/TinyMoon/releases/tag/paper-v1). Place them under `checkpoints/` and verify them against the [checkpoint manifest](checkpoints.sha256). The WARG author demo uses a different checkpoint.
+Download the six WARG state dictionaries from the [paper release](https://github.com/Gautier242/TinyMoon/releases/tag/paper-v1). Place them under `checkpoints/` and verify them against the [checkpoint manifest](checkpoints.sha256). We trained all of them ourselves, including `warg-teacher.pth`. The original weights of the WARG authors are not included, see [the credits](../README.md#credit-to-the-warg-authors).
 
 ```bash
 gh release download paper-v1 --repo Gautier242/TinyMoon --pattern 'warg-*.pth' --dir checkpoints

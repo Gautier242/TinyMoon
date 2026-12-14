@@ -14,6 +14,14 @@ Andy Li maintains the panorama localization experiments, including CCVPE-Eq and 
 
 On 1,346 Moon_8 pairs, the 973K student reached 0.24 m median error versus 0.28 m for our 304.7M teacher. The teacher had the lower mean error, 0.74 m versus 0.83 m. The student guide gives both scenes and all five accuracy metrics.
 
+## Credit to the WARG authors
+
+WARG is not our work. The method, the original code and the original checkpoint were created by Mao Chen and co-authors, in [*Globally Localizing Lunar Rover in Pixels via Graph Alignment*](https://arxiv.org/abs/2606.10602) ([code](https://github.com/maochen-casia/warg)). Our contribution is to make the model smaller. If you use WARG, please cite their paper.
+
+**The authors' WARG weights are not in this repository or in its releases.** The authors share them on their own page: [huggingface.co/maochen-casia/warg_demo](https://huggingface.co/maochen-casia/warg_demo). Please download them from there (the command is in [step 2](#2-run-the-ten-example-warg-demo)). If that page is no longer available, please contact the authors. You can also retrain WARG with [step 3](#3-prepare-lusnar-and-retrain-the-teacher).
+
+The `warg-teacher.pth` file in our release is a different model: we trained it ourselves from the authors' public code, and it is the teacher used in our report.
+
 ## Repository layout
 
 ```text
@@ -60,7 +68,7 @@ python teacher/check_setup.py dinov3
 
 ### 2. Run the ten-example WARG demo
 
-The WARG authors shared their checkpoint and ten Moon_8 examples in the [WARG demo on Hugging Face](https://huggingface.co/maochen-casia/warg_demo/tree/40ac08aec73f6f1842d964fa156f9a1b5b8e3b3d). Both are available without a Hugging Face account. This is the authors’ checkpoint at epoch 6. It is not the teacher used in our report: we retrained WARG ourselves, following the procedure described in the [WARG paper](https://arxiv.org/abs/2606.10602) and its [code](https://github.com/maochen-casia/warg). Please credit the WARG authors if you use their checkpoint.
+The WARG authors share their checkpoint (epoch 6) and ten Moon_8 examples on [their Hugging Face page](https://huggingface.co/maochen-casia/warg_demo). No account is needed. The commands below download both directly from that page. The page also contains the DINOv3 weights, but please request those from Meta as explained in step 1, since they have their own license.
 
 ```bash
 hf download maochen-casia/warg_demo \
