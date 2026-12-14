@@ -3,37 +3,45 @@
 **Andy Li · Gautier Bardi de Fourtou · Paris Myers**<br>
 MIT 6.5940 TinyML and Efficient Deep Learning, Fall 2026, Group 3
 
-There is no GPS on the Moon. A rover can find its position by matching what its camera sees with an orbital map, but the models that do this well are too large for a rover. We start from [WARG](https://github.com/maochen-casia/warg), a model with 304.7 million parameters created by Mao Chen and co-authors, and distill it into students of 3.37M to 758K parameters.
+**The work in this repository is entirely based on WARG, an existing model by Mao Chen, Xu Yang, Chuankai Liu, Xiangkai Zhang, Xiaoxue Wang, Zheng Bo, Zuoyu Zhang and Zhiyong Liu [[1]](#references)** ([paper](https://arxiv.org/abs/2606.10602) · [code](https://github.com/maochen-casia/warg) · [weights](https://huggingface.co/maochen-casia/warg_demo)). WARG finds the position of a lunar rover by matching its camera image with an orbital map. The localization method, the architecture and the original training code are theirs, not ours.
 
-**Our 973K student has 313 times fewer parameters than the teacher and runs about 4 times faster on a GPU, with a similar median error: 0.24 m, against 0.28 m for the teacher.**
+WARG is accurate, but its 304.7 million parameters are a lot for a rover computer. **Our contribution is to make it smaller:** we use WARG as a teacher and distill it into students of 3.37M to 758K parameters.
+
+Our 973K student has 313 times fewer parameters than our WARG teacher and runs about 4 times faster on a GPU, with a similar median error (0.24 m, against 0.28 m).
 
 ![Size, compute, latency and errors of the teacher and the four students](docs/images/model-comparison.png)
 
-*Errors on 1,346 Moon_8 test pairs. Lower is better in every panel.*
+*Errors on 1,346 test pairs from the Moon_8 scene of LuSNAR [[3]](#references). Lower is better in every panel. "WARG teacher" is the WARG model [[1]](#references) that we retrained with the authors' code.*
 
-**Contents:** [What we did](#what-we-did) · [Results](#results) · [Credit to the WARG authors](#credit-to-the-warg-authors) · [How to use this repository](#how-to-use-this-repository) · [References](#references)
+**Contents:** [Background](#background-the-warg-model) · [Our work](#our-work-making-warg-smaller) · [Results](#results) · [Credits and weights](#credit-to-the-warg-authors) · [How to use this repository](#how-to-use-this-repository) · [References](#references)
 
-## What we did
+## Background: the WARG model
 
-### The task
+*This section describes the previous work of Chen et al. [[1]](#references), which we reuse.*
 
-The model receives a rover image with its depth, the camera orientation, an orbital image and an approximate position. It compares 256 × 256 candidate positions in a ±50 m window and returns the best one.
+WARG receives a rover image with its depth, the camera orientation, an orbital image and an approximate position. It extracts features from both images with a frozen DINOv3 encoder [[2]](#references) and a DPT decoder [[4]](#references), then selects reliable points in the rover image and compares them with the map for many candidate positions. Here it tests 256 × 256 positions in a ±50 m window and returns the best one.
 
 ![Inputs and output of WARG](docs/images/inputs-output.png)
 
-*Example from the Moon_8 test scene. Yellow cross: approximate position given to the model. Cyan circle: true position. Green cross: prediction, 0.30 m away.*
+*Inputs and output of WARG [[1]](#references) on a LuSNAR example [[3]](#references), drawn by us with our retrained teacher. Yellow cross: approximate position given to the model. Cyan circle: true position. Green cross: prediction, 0.30 m away.*
+
+## Our work: making WARG smaller
 
 ### Step 1: distillation
 
-Almost all the parameters of WARG (303.2M) are in its DINOv3 image encoder. We replace this encoder with a small MobileNetV2 network and train it to reproduce the DINOv3 features at four depths, while also learning to find the correct position. This gives the 3.37M student, which then teaches the smaller ones.
+Almost all the parameters of WARG (303.2M) are in the DINOv3 encoder [[2]](#references). We replace this encoder with a small network made of MobileNetV2 blocks [[5]](#references). Following FitNets [[6]](#references), we train it to reproduce the DINOv3 features at four depths, while also learning to find the correct position. We keep the decoder, the prediction heads and the position search of WARG [[1]](#references). This gives the 3.37M student, which then teaches the smaller ones with an additional loss on the position scores [[7]](#references).
 
 ![Distillation of the WARG teacher into the 3.37M student](docs/images/distillation.png)
 
+*Blue: the WARG teacher [[1]](#references), which is not modified. Red: our student.*
+
 ### Step 2: architecture search
 
-We designed the 3.37M, 1M and 758K students by hand. For the 973K student, we used a TinyNAS search: we train one large network that contains many smaller ones, then an evolutionary search picks the best one that fits our size and memory limits. The orange blocks were chosen by the search.
+We chose the sizes of the 3.37M, 1M and 758K students by hand. For the 973K student, we used the TinyNAS method of MCUNet [[8]](#references) with a Once-for-All supernet [[9]](#references): we train one large network that contains many smaller ones, then an evolutionary search picks the best one that fits our size and memory limits. The orange blocks were chosen by the search.
 
 ![Architecture of the 973K student](docs/images/student-973k.png)
+
+*Our 973K student. The decoder, heads and position search follow WARG [[1]](#references), with fewer channels.*
 
 ### What the encoders see
 
@@ -45,13 +53,15 @@ The three main directions of the encoder features are shown here as colors. The 
 
 | Model | Parameters | GMAC | GPU latency | Median error | Mean error | P95 error | Within 1 m | Below 3 m |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| WARG teacher | 304.7M | 2,608 | 271 ms | 0.28 m | **0.74 m** | 0.75 m | 97.3% | **99.1%** |
-| MobileNetV2 3.37M | 3.37M | 141.3 | 79 ms | 0.37 m | 1.57 m | 0.97 m | 95.3% | 97.7% |
-| MobileNetV2 1M | 1.01M | 53.6 | **64 ms** | 0.31 m | 1.15 m | 0.85 m | 96.2% | 98.4% |
-| **TinyNAS 973K** | 973K | 53.1 | 65 ms | **0.24 m** | 0.83 m | **0.61 m** | **97.8%** | 98.7% |
-| MobileNetV2 758K | **758K** | **43.0** | 65 ms | 0.27 m | 1.92 m | 1.12 m | 93.8% | 97.1% |
+| WARG [[1]](#references), retrained by us (teacher) | 304.7M | 2,608 | 271 ms | 0.28 m | **0.74 m** | 0.75 m | 97.3% | **99.1%** |
+| Our student 3.37M | 3.37M | 141.3 | 79 ms | 0.37 m | 1.57 m | 0.97 m | 95.3% | 97.7% |
+| Our student 1M | 1.01M | 53.6 | **64 ms** | 0.31 m | 1.15 m | 0.85 m | 96.2% | 98.4% |
+| **Our student 973K** | 973K | 53.1 | 65 ms | **0.24 m** | 0.83 m | **0.61 m** | **97.8%** | 98.7% |
+| Our student 758K | **758K** | **43.0** | 65 ms | 0.27 m | 1.92 m | 1.12 m | 93.8% | 97.1% |
 
-*Moon_8, 1,346 test pairs. The teacher is the original WARG architecture, which we retrained ourselves. GMACs count convolutions and linear layers for one pair. Latency is measured on a laptop RTX 5090. The [student guide](students/) also gives the Moon_7 validation results.*
+*Moon_8, 1,346 test pairs. GMACs count convolutions and linear layers for one pair. Latency is measured on a laptop RTX 5090. The [student guide](students/) also gives the Moon_7 validation results.*
+
+> **The original WARG is better than our retrained teacher.** Chen et al. [[1]](#references) report a mean error of 0.32 m on Moon_8. We obtained 0.74 m after retraining their code for 10 epochs. All our comparisons use our own teacher, so they do not show that a student is better than the published WARG model.
 
 The 973K student is the best compromise. The 758K student is the smallest and keeps a low median error, but it makes more large errors, which is why its mean error is higher. We trained each model once, so small differences between models should be read with care.
 
@@ -65,23 +75,23 @@ On a Raspberry Pi 5, the 3.37M, 1M and 758K students take 30 to 42 seconds per p
 
 ### Other parts of the project
 
-This repository covers the WARG experiments. The report also includes CCVPE-Eq, which estimates the position and heading from a panorama ([code](https://github.com/liqyn/ccvpe_eq), maintained by Andy Li), and the Raspberry Pi tests ([code](https://github.com/parism328/tinymoon_pi), maintained by Paris Myers).
+This repository covers the WARG experiments. The report also includes CCVPE-Eq, an adaptation of CCVPE [[11]](#references) that estimates the position and heading from a panorama ([code](https://github.com/liqyn/ccvpe_eq), maintained by Andy Li), and the Raspberry Pi tests ([code](https://github.com/parism328/tinymoon_pi), maintained by Paris Myers).
 
 ## Credit to the WARG authors
 
-WARG is not our work. The method, the original code and the original checkpoint were created by Mao Chen and co-authors, in [*Globally Localizing Lunar Rover in Pixels via Graph Alignment*](https://arxiv.org/abs/2606.10602) ([code](https://github.com/maochen-casia/warg)). Our contribution is to make the model smaller. If you use WARG, please cite their paper.
+If you use WARG or this repository, please cite the paper of Chen et al. [[1]](#references).
 
 **The authors' WARG weights are not in this repository or in its releases.** The authors share them on their own page: [huggingface.co/maochen-casia/warg_demo](https://huggingface.co/maochen-casia/warg_demo). Please download them from there (the command is in [step 2](#2-run-the-ten-example-warg-demo)). If that page is no longer available, please contact the authors. You can also retrain WARG with [step 3](#3-prepare-lusnar-and-retrain-the-teacher).
 
-The `warg-teacher.pth` file in our release is a different model: we trained it ourselves from the authors' public code, and it is the teacher used in our report.
+The `warg-teacher.pth` file in our release is the WARG architecture retrained by us with the authors' public code. It is the teacher used in our report, not the authors' checkpoint.
 
-The images in this README are our own figures. They use rover and orbital images from the [LuSNAR dataset](https://github.com/zqyu9/LuSNAR-dataset), released by its authors under the MIT license.
+The figures in this README were drawn by us. They use rover and orbital images from the [LuSNAR dataset](https://github.com/zqyu9/LuSNAR-dataset) [[3]](#references), released by its authors under the MIT license.
 
 ## How to use this repository
 
 | What you want to do | Guide |
 | --- | --- |
-| Try WARG on ten examples | [Setup](#warg-setup), then steps 1 and 2 |
+| Try the authors' WARG model [[1]](#references) on ten examples | [Setup](#warg-setup), then steps 1 and 2 |
 | Retrain the WARG teacher | [Step 3](#3-prepare-lusnar-and-retrain-the-teacher) |
 | Evaluate or retrain the students | [Student guide](students/) |
 | Run the Raspberry Pi benchmark | [Benchmark guide](benchmarks/warg/) |
@@ -173,13 +183,6 @@ python teacher/train_teacher.py --epochs 10 --batch-size 8 \
 
 Keep `runs/warg-teacher/best-warg.pth` for distillation. `weights/` contains the per-epoch weights and `resume.pth` stores the latest model, optimizer and learning-rate scheduler state. `validation.csv` and `test.csv` report mean, median, P95, the percentage at or below 1 m, the percentage below 3 m, and pair counts. The teacher training script can evaluate all 1,350 upstream-indexed Moon_8 pairs. The paper’s common final evaluation uses 1,346 pairs. Use the paper evaluation recipe in the student guide when comparing with Table 3.
 
-### References
-
-- Mao Chen et al., [*Globally Localizing Lunar Rover in Pixels via Graph Alignment*](https://arxiv.org/abs/2606.10602). See the [original code and training instructions](https://github.com/maochen-casia/warg).
-- Oriane Siméoni et al., [*DINOv3*](https://arxiv.org/abs/2508.10104). The source and weights are governed by the [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/LICENSE.md).
-- Jiayi Liu et al., [*LuSNAR: A Lunar Segmentation, Navigation, and Reconstruction Dataset Based on Multisensor for Autonomous Exploration*](https://luoxubo.github.io/LuSNAR-dataset/).
-- Qingyuan (Andy) Li, Gautier Bardi de Fourtou, and Paris Myers, *TinyMoon: Efficient Cross-View Localization for Lunar Rovers*, MIT 6.5940, Fall 2026.
-
 ## Reading the code
 
 Start with `students/run.py`, which has one subcommand per experiment. The other files are:
@@ -187,7 +190,23 @@ Start with `students/run.py`, which has one subcommand per experiment. The other
 - `distill_students.py`: the two MobileNetV2 students, the distillation losses and the training loop
 - `tinynas_search_space.py` and `tinynas_supernet.py`: TinyNAS search space, supernet training and evolutionary search
 - `finetune_tinynas.py`: fine-tuning of the architecture found by the search
-- `tiled_inference.py` and `tile_profile.py`: inference by tiles and the memory estimates for microcontrollers
+- `tiled_inference.py` and `tile_profile.py`: inference by tiles, following MCUNetV2 [[10]](#references), and the memory estimates for microcontrollers
 - `teacher/train_teacher.py`: training loop of the WARG teacher (the model itself is in the `warg/` submodule)
 
 We suggest running the demo on one pair, then evaluating a student on one pair, before launching a full training. Use a new output directory for each run.
+
+## References
+
+1. Mao Chen, Xu Yang, Chuankai Liu, Xiangkai Zhang, Xiaoxue Wang, Zheng Bo, Zuoyu Zhang and Zhiyong Liu. **Globally Localizing Lunar Rover in Pixels via Graph Alignment (WARG).** arXiv:2606.10602, 2026. [Paper](https://arxiv.org/abs/2606.10602) · [Code](https://github.com/maochen-casia/warg) · [Weights and demo](https://huggingface.co/maochen-casia/warg_demo)
+2. Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, Federico Baldassarre, Maxime Oquab, et al. **DINOv3.** arXiv:2508.10104, 2025. [Paper](https://arxiv.org/abs/2508.10104) · [License](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/LICENSE.md)
+3. Jiayi Liu, Xubo Luo, Qianyu Zhang, Xue Wan, et al. **LuSNAR: A Lunar Segmentation, Navigation, and Reconstruction Dataset Based on Multisensor for Autonomous Exploration.** IEEE TGRS, 64, 2026. [Paper](https://doi.org/10.1109/TGRS.2026.3720373) · [Dataset](https://luoxubo.github.io/LuSNAR-dataset/)
+4. René Ranftl, Alexey Bochkovskiy and Vladlen Koltun. **Vision Transformers for Dense Prediction (DPT).** ICCV, 2021. [Paper](https://arxiv.org/abs/2103.13413)
+5. Mark Sandler, Andrew Howard, Menglong Zhu, Andrey Zhmoginov and Liang-Chieh Chen. **MobileNetV2: Inverted Residuals and Linear Bottlenecks.** CVPR, 2018. [Paper](https://arxiv.org/abs/1801.04381)
+6. Adriana Romero, Nicolas Ballas, Samira Ebrahimi Kahou, Antoine Chassang, Carlo Gatta and Yoshua Bengio. **FitNets: Hints for Thin Deep Nets.** ICLR, 2015. [Paper](https://arxiv.org/abs/1412.6550)
+7. Geoffrey Hinton, Oriol Vinyals and Jeff Dean. **Distilling the Knowledge in a Neural Network.** arXiv:1503.02531, 2015. [Paper](https://arxiv.org/abs/1503.02531)
+8. Ji Lin, Wei-Ming Chen, Yujun Lin, John Cohn, Chuang Gan and Song Han. **MCUNet: Tiny Deep Learning on IoT Devices.** NeurIPS, 2020. [Paper](https://arxiv.org/abs/2007.10319)
+9. Han Cai, Chuang Gan, Tianzhe Wang, Zhekai Zhang and Song Han. **Once-for-All: Train One Network and Specialize it for Efficient Deployment.** ICLR, 2020. [Paper](https://arxiv.org/abs/1908.09791)
+10. Ji Lin, Wei-Ming Chen, Han Cai, Chuang Gan and Song Han. **MCUNetV2: Memory-Efficient Patch-based Inference for Tiny Deep Learning.** NeurIPS, 2021. [Paper](https://arxiv.org/abs/2110.15352)
+11. Zimin Xia, Olaf Booij and Julian F. P. Kooij. **Convolutional Cross-View Pose Estimation (CCVPE).** IEEE TPAMI, 46(5), 2024. [Paper](https://doi.org/10.1109/TPAMI.2023.3346924)
+
+Our report: Qingyuan (Andy) Li, Gautier Bardi de Fourtou and Paris Myers. *TinyMoon: Efficient Cross-View Localization for Lunar Rovers.* MIT 6.5940, Fall 2026.
