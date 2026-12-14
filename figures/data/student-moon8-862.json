@@ -1,0 +1,731 @@
+{
+  "pair": 862,
+  "total": 973118,
+  "parts": {
+    "dino": 414560,
+    "dpt": 557820,
+    "graph_generator": 737
+  },
+  "err_full_grid_m": 0.11410026252269745,
+  "pred_px": [
+    780.5758666992188,
+    312.3658447265625
+  ],
+  "true_px": [
+    781.2210083007812,
+    312.0715026855469
+  ],
+  "init_px": [
+    703.8007202148438,
+    440.324462890625
+  ],
+  "layers": [
+    {
+      "name": "dino.details.0.0",
+      "type": "Conv2d",
+      "out": [
+        8,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "dino.details.1.block.0",
+      "type": "Conv2d",
+      "out": [
+        8,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "dino.details.1.block.3",
+      "type": "Conv2d",
+      "out": [
+        8,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dino.details.1.block.6",
+      "type": "Conv2d",
+      "out": [
+        16,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dino.downsampling.0.0.expansion",
+      "type": "Conv2d",
+      "out": [
+        96,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dino.downsampling.0.0.depthwise",
+      "type": "Conv2d",
+      "out": [
+        96,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dino.downsampling.0.0.projection",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dino.downsampling.1.0.expansion",
+      "type": "Conv2d",
+      "out": [
+        240,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dino.downsampling.1.0.depthwise",
+      "type": "Conv2d",
+      "out": [
+        240,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.downsampling.1.0.projection",
+      "type": "Conv2d",
+      "out": [
+        80,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.0.0.expansion",
+      "type": "Conv2d",
+      "out": [
+        320,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.0.0.depthwise",
+      "type": "Conv2d",
+      "out": [
+        320,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.0.0.projection",
+      "type": "Conv2d",
+      "out": [
+        80,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.token_adapters.0.0",
+      "type": "Linear",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dino.token_adapters.0.1",
+      "type": "LayerNorm",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dino.context.1.0.expansion",
+      "type": "Conv2d",
+      "out": [
+        320,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.1.0.depthwise",
+      "type": "Conv2d",
+      "out": [
+        320,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.1.0.projection",
+      "type": "Conv2d",
+      "out": [
+        80,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.token_adapters.1.0",
+      "type": "Linear",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dino.token_adapters.1.1",
+      "type": "LayerNorm",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dino.context.2.0.expansion",
+      "type": "Conv2d",
+      "out": [
+        480,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.2.0.depthwise",
+      "type": "Conv2d",
+      "out": [
+        480,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.2.0.projection",
+      "type": "Conv2d",
+      "out": [
+        80,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.token_adapters.2.0",
+      "type": "Linear",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dino.token_adapters.2.1",
+      "type": "LayerNorm",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dino.context.3.0.expansion",
+      "type": "Conv2d",
+      "out": [
+        240,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.3.0.depthwise",
+      "type": "Conv2d",
+      "out": [
+        240,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.context.3.0.projection",
+      "type": "Conv2d",
+      "out": [
+        80,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dino.token_adapters.3.0",
+      "type": "Linear",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dino.token_adapters.3.1",
+      "type": "LayerNorm",
+      "out": [
+        4096,
+        408
+      ]
+    },
+    {
+      "name": "dpt.projects.0",
+      "type": "Conv2d",
+      "out": [
+        20,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.resize_layers.0",
+      "type": "ConvTranspose2d",
+      "out": [
+        20,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.projects.1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.resize_layers.1",
+      "type": "ConvTranspose2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.projects.2",
+      "type": "Conv2d",
+      "out": [
+        80,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.projects.3",
+      "type": "Conv2d",
+      "out": [
+        80,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.resize_layers.3",
+      "type": "Conv2d",
+      "out": [
+        80,
+        32,
+        32
+      ]
+    },
+    {
+      "name": "dpt.scratch.layer1_rn",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.scratch.layer2_rn",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.scratch.layer3_rn",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.scratch.layer4_rn",
+      "type": "Conv2d",
+      "out": [
+        40,
+        32,
+        32
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet4.resConfUnit2.conv1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        32,
+        32
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet4.resConfUnit2.conv2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        32,
+        32
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet4.out_conv",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet3.resConfUnit1.conv1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet3.resConfUnit1.conv2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet3.resConfUnit2.conv1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet3.resConfUnit2.conv2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet3.out_conv",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet2.resConfUnit1.conv1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet2.resConfUnit1.conv2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet2.resConfUnit2.conv1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet2.resConfUnit2.conv2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet2.out_conv",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet1.resConfUnit1.conv1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet1.resConfUnit1.conv2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet1.resConfUnit2.conv1",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet1.resConfUnit2.conv2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.scratch.refinenet1.out_conv",
+      "type": "Conv2d",
+      "out": [
+        40,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "dpt.head_1_16.output_conv1",
+      "type": "Conv2d",
+      "out": [
+        20,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.head_1_16.output_conv2.0",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.head_1_16.output_conv2.2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        64,
+        64
+      ]
+    },
+    {
+      "name": "dpt.head_1_8.output_conv1",
+      "type": "Conv2d",
+      "out": [
+        20,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.head_1_8.output_conv2.0",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.head_1_8.output_conv2.2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        128,
+        128
+      ]
+    },
+    {
+      "name": "dpt.head_1_4.output_conv1",
+      "type": "Conv2d",
+      "out": [
+        20,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.head_1_4.output_conv2.0",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.head_1_4.output_conv2.2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dpt.head_1_2.output_conv1",
+      "type": "Conv2d",
+      "out": [
+        20,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "dpt.head_1_2.output_conv2.0",
+      "type": "Conv2d",
+      "out": [
+        40,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "dpt.head_1_2.output_conv2.2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "dpt.head_1.output_conv1",
+      "type": "Conv2d",
+      "out": [
+        20,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "dpt.head_1.output_conv2.0",
+      "type": "Conv2d",
+      "out": [
+        40,
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "dpt.head_1.output_conv2.2",
+      "type": "Conv2d",
+      "out": [
+        40,
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "graph_generator.reliability_head.0",
+      "type": "Conv2d",
+      "out": [
+        8,
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "graph_generator.reliability_head.2",
+      "type": "Conv2d",
+      "out": [
+        1,
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "graph_generator.feature_head.0",
+      "type": "Conv2d",
+      "out": [
+        8,
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "graph_generator.feature_head.2",
+      "type": "Conv2d",
+      "out": [
+        8,
+        1024,
+        1024
+      ]
+    }
+  ],
+  "images": {
+    "rover": "Moon_8/left_images/1693502106600201472.png",
+    "depth": "Moon_8/depths/1693502106600201472.pfm",
+    "satellite": "Moon_8/sat_images/6.png"
+  },
+  "sat_px_per_world_plus_x": [
+    0.0,
+    -310.7565155029297
+  ],
+  "sat_px_per_world_plus_y": [
+    310.756591796875,
+    0.0
+  ]
+}

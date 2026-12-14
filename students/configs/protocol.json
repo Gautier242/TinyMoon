@@ -1,0 +1,37 @@
+{
+  "options": {
+    "held_out_scene": 6,
+    "encoder_width": 0.4,
+    "decoder_width": 0.625,
+    "resolution": 1024,
+    "batch_size": 8,
+    "micro_batch": 1,
+    "lr": 0.0001,
+    "warmup": 500,
+    "train_grid": 32,
+    "eval_grid": 256,
+    "map_weight": 4.0,
+    "score_weight": 1.0,
+    "temperature": 2.0,
+    "seed": 42,
+    "workers": 4,
+    "phase_epochs": [
+      18,
+      12,
+      15,
+      15
+    ],
+    "finetune_epochs": 20,
+    "population": 16,
+    "generations": 8,
+    "mutation_probability": 0.1,
+    "max_trials": 100000,
+    "fitness_pairs": 200,
+    "bn_pairs": 256,
+    "bn_batch_size": 16,
+    "max_pairs": 0,
+    "max_steps": 0,
+    "device": "cuda"
+  },
+  "teacher_sha256": "d14e1336a90c25641b87824e0c14d9f18e8e5d28b8f6841e7cef795cf0a30836"
+}

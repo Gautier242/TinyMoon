@@ -1,0 +1,21 @@
+{
+  "machine": "Raspberry Pi 5 Model B Rev 1.1",
+  "cpu_architecture": "aarch64",
+  "pytorch": "2.8.0+cpu",
+  "threads": 4,
+  "pairs": 2,
+  "format": "TorchScript FP32, preprocessed inputs",
+  "image_px": 1024,
+  "grid": 256,
+  "block": 2048,
+  "available_ram_bytes": 7677083648,
+  "peak_ram_bytes": 1705312256,
+  "load_s": 0.428421857999993,
+  "first_ms": 41942.856901,
+  "p50_ms": 35300.74794399998,
+  "max_pose_difference_m": 0.0,
+  "latencies_ms": [
+    41942.856901,
+    35300.74794399998
+  ]
+}

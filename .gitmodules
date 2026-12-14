@@ -1,0 +1,6 @@
+[submodule "warg"]
+	path = warg
+	url = https://github.com/maochen-casia/warg.git
+[submodule "dinov3/source"]
+	path = dinov3/source
+	url = https://github.com/facebookresearch/dinov3.git
